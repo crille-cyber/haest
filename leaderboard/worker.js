@@ -47,6 +47,8 @@ const TG_TOKEN_MAX_AGE = (TG_MAX_PLAY_TIME + 5 * 60) * 1000;
 //   score = 100 * shoes + 50 * kills + bonus + 500 * wins + 200 * lifeSum
 //   shoes    hästskor man tagit, kills = stampade fiender, bonus = guldsko/livsklunk/flaggstång/boss/extrapoäng,
 //   wins     avklarade banor, lifeSum = summan av antal liv kvar vid varje avklarad bana.
+//   shoeRun  alla hästskor man tagit under omgången, även på banor man gav upp och spelade om (>= shoes).
+//            Var hundrade hästsko ger extraliv eller, vid max liv, 1000 i bonus, och spelet räknar dem över hela omgången.
 // En omgång går genom upp till åtta banor. Klienten skickar delarna och vilka banor det gäller;
 // Workern kontrollerar att de går ihop med formeln och att varje del är möjlig på de banorna.
 // Taken nedan är räknade genom att bygga varje bana i spelet (antal hästskor/fiender/bonusföremål).
@@ -141,7 +143,7 @@ async function submit(request, env, json) {
   if (elapsed * 1000 > rules.maxTokenAge) return json({ error: 'Spelomgången är för gammal.' }, 400);
 
   const name = cleanName(body.name);
-  if (!name.ok) return json({ error: name.error }, 400);
+  if (!name.ok) return json({ error: name.error, field: 'name' }, 400);   // field: så att spelet kan be om ett nytt namn
 
   const score = rules.plausible(body, elapsed);
   if (score === null) return json({ error: 'Poängen gick inte ihop.' }, 400);
@@ -198,8 +200,9 @@ function plausibleTurbogalopp(b, elapsed) {
 }
 
 function plausibleHastskojakten(b, elapsed) {
-  const { score, playTime, shoes, kills, bonus, wins, lifeSum } = b;
-  if (![score, playTime, shoes, kills, bonus, lifeSum].every(isNum) || ![score, shoes, kills, bonus, lifeSum].every(isInt) || score < 1) return null;
+  const { score, playTime, shoes, kills, bonus, wins, lifeSum, shoeRun } = b;
+  if (![score, playTime, shoes, kills, bonus, lifeSum, shoeRun].every(isNum) || ![score, shoes, kills, bonus, lifeSum, shoeRun].every(isInt) || score < 1) return null;
+  if (shoeRun < shoes) return null;
   if (bonus % 50 !== 0) return null;                                // alla bonusar i spelet är jämna femtiotal
   if (playTime < MIN_PLAY_TIME || playTime > HK_MAX_PLAY_TIME || playTime > elapsed + 3) return null;
 
@@ -218,11 +221,11 @@ function plausibleHastskojakten(b, elapsed) {
   if (shoes > sum(played, 'shoes')) return null;
   if (kills > sum(played, 'kills')) return null;
   // Bonus: banans egna bonusar + 1000 var hundrade hästsko (när man redan har max antal liv).
-  if (bonus > sum(played, 'bonus') + 1000 * Math.floor(shoes / 100)) return null;
+  if (bonus > sum(played, 'bonus') + 1000 * Math.floor(shoeRun / 100)) return null;
 
   // Tid: varje avklarad bana tar minst sin snabbaste tänkbara tid, och man kan inte samla fortare än man hinner springa.
   if (playTime < sum(wins, 'minSecs')) return null;
-  if (shoes > HK_MAX_SHOES_PER_SEC * playTime + 5 || kills > HK_MAX_KILLS_PER_SEC * playTime + 5) return null;
+  if (shoeRun > HK_MAX_SHOES_PER_SEC * playTime + 5 || kills > HK_MAX_KILLS_PER_SEC * playTime + 5) return null;
 
   if (score !== 100 * shoes + 50 * kills + bonus + 500 * wins.length + 200 * lifeSum) return null;   // spelets formel
   return { score, playTime };

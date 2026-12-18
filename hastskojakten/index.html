@@ -2,7 +2,8 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#050308">
 <title>Hästskojakten – spela hästspelet från häst</title>
 <meta name="description" content="Hästskojakten är ett gratis webbspel från bandet häst. Välj en i bandet, hoppa, cykla och simma genom åtta banor med varsin låt. Funkar på mobil och dator.">
@@ -18,9 +19,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://haest.se/assets/og-image.jpg">
 <style>
-html,body{margin:0;height:100%;background:#050308;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#050308;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000;touch-action:manipulation}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.nojs{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center;font:600 18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2c14e;background:#050308}
 .touch #zone,.touch #jzone{display:none}
 .touch.playing #zone,.touch.playing #jzone{display:block}
 #zone{position:fixed;left:0;top:0;bottom:0;width:52%;touch-action:none}
@@ -32,15 +35,18 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;backg
 #bj{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;background:rgba(240,220,160,.12);border:2px solid rgba(240,220,160,.32);color:rgba(240,220,160,.75);font:700 28px/88px system-ui,sans-serif;text-align:center;display:none;pointer-events:none}
 #bj.on{background:rgba(240,220,160,.38)}
 #game-root{position:fixed;inset:0}
-#back{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));padding:6px 10px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2c14e;background:rgba(20,12,28,.72);border:1px solid rgba(242,193,78,.45);border-radius:6px;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#back{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:0 14px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2c14e;background:rgba(20,12,28,.72);border:1px solid rgba(242,193,78,.45);border-radius:6px;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #back:hover,#back:focus-visible{background:rgba(42,34,56,.95);outline:2px solid #f2c14e;outline-offset:2px}
 body:not([data-state="title"]) #back{display:none}
 </style>
 <script data-goatcounter="https://haest.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<h1 class="sr-only">Hästskojakten</h1>
+<p class="sr-only">Hästskojakten är ett gratis hoppa-och-spring-spel från bandet häst, där du tar dig genom åtta banor med varsin låt och samlar hästskor, och det spelas med piltangenter och mellanslag eller med styrkorsen och hoppknappen på mobilen.</p>
+<noscript><div class="nojs">Hästskojakten behöver JavaScript för att fungera. Slå på JavaScript i webbläsaren och ladda om sidan.</div></noscript>
 <div id="game-root">
-<div id="stage"><canvas id="c" width="1024" height="576"></canvas></div>
+<div id="stage"><canvas id="c" width="1024" height="576" role="img" aria-label="Hästskojakten, ett plattformsspel med bandet häst. Spelet visas på en bild och kan spelas med tangentbord eller touch."></canvas></div>
 <div id="zone"></div>
 <div id="jzone"></div>
 <div id="pad"><div id="knob"></div></div>
@@ -316,14 +322,41 @@ var sprites = CONFIG.members.map(function (m) {
 
 /* ---------- ljud ---------- */
 var muted = false, AC = null, master = null;
+try { muted = localStorage.getItem('hast_ljud_av') === '1'; } catch (e) {}
+/* En tyst ljudfil (0,1 s) som låser upp <audio>-elementet. iOS tillåter bara att musik startas
+   i en tryckning, men låten startas först efter nedräkningen i repan, så elementet spelar en tyst
+   ton i första tryckningen och får sedan byta låt och spela utan ny tryckning. */
+function silentWavUri() {
+  var n = 1600, b = new Uint8Array(44 + n), dv = new DataView(b.buffer);
+  function str(o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); }
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 16000, true); dv.setUint32(28, 16000, true);
+  dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); str(36, 'data'); dv.setUint32(40, n, true);
+  for (var i = 0; i < n; i++) b[44 + i] = 128;
+  var bin = ''; for (var j = 0; j < b.length; j++) bin += String.fromCharCode(b[j]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+var musicUnlocked = false, musicUnlocking = false;
+function unlockMusic() {
+  if (musicUnlocked || musicUnlocking || curSong) return;
+  musicUnlocking = true;
+  try {
+    music.src = silentWavUri();
+    var p = music.play();
+    var done = function (ok) { musicUnlocking = false; if (ok) musicUnlocked = true; if (!curSong) { try { music.pause(); } catch (e) {} } };
+    if (p && p.then) p.then(function () { done(true); }, function () { done(false); }); else done(true);
+  } catch (e) { musicUnlocking = false; }
+}
 function audioInit() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       master = AC.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(AC.destination);
+      var sb = AC.createBufferSource(); sb.buffer = AC.createBuffer(1, 1, 22050); sb.connect(AC.destination); sb.start(0);   // iOS: öppnar ljudet
     } catch (e) { AC = null; }
   }
-  if (AC && AC.state === 'suspended') AC.resume();
+  if (AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} }
+  unlockMusic();
 }
 function tone(f0, f1, dur, type, vol) {
   if (!AC || muted) return;
@@ -363,7 +396,7 @@ var sfx = {
 var music = new Audio();
 var curSong = '', songFail = {};
 var MUSIC_VOL = 0.15, musicGain = null;
-music.loop = true; music.preload = 'auto'; music.volume = MUSIC_VOL;
+music.loop = true; music.preload = 'auto'; music.volume = MUSIC_VOL; music.muted = muted;
 var musicOK = true;
 music.addEventListener('error', function () { if (curSong) { musicOK = false; songFail[curSong] = true; } });
 function routeMusic() {
@@ -407,6 +440,7 @@ function watchMusic() {
 function setMuted(v) {
   muted = v; music.muted = v;
   if (master) master.gain.value = v ? 0 : 0.5;
+  try { localStorage.setItem('hast_ljud_av', v ? '1' : '0'); } catch (e) {}
 }
 
 /* ---------- bana ---------- */
@@ -682,6 +716,7 @@ function loadTop() {
   } catch (e) {}
   return [];
 }
+/* lokal topp 5 när topplistan inte nås */
 function previewRank(score) {
   if (score <= 0) return -1;
   var list = loadTop(), n = 0;
@@ -699,7 +734,23 @@ function setPause(v) {
   sfx.key();
 }
 function quitToTitle() { paused = false; toHub(); }
-function inRect(lx, ly, x, y, w, h) { return lx >= x - 2 && lx <= x + w + 2 && ly >= y - 2 && ly <= y + h + 2; }
+/* träffyta: minst ca 46 CSS-pixlar åt varje håll oavsett hur liten knappen ritas (256 = bildens bredd i spelpixlar) */
+function minHit() { var w = canvas.clientWidth; return w > 0 ? Math.min(30, 46 * 256 / w) : 12; }
+function inRect(lx, ly, x, y, w, h) {
+  var m = minHit(), px = Math.max(2, (m - w) / 2), py = Math.max(2, (m - h) / 2);
+  return lx >= x - px && lx <= x + w + px && ly >= y - py && ly <= y + h + py;
+}
+/* ljudknappen utanför banorna: uppe till höger, på titelskärmen nere till höger (där uppe finns HELSKÄRM) */
+function muteRect() { return state === 'title' ? { x: W - 28, y: H - 16, w: 28, h: 16 } : { x: W - 28, y: 0, w: 28, h: 16 }; }
+function muteScreen() { return state === 'title' || state === 'select' || state === 'levels' || state === 'name' || state === 'board'; }
+function drawMuteBtn() {
+  if (!muteScreen()) return;
+  var m = muteRect(), x = m.x + 9, y = m.y + 4, c = muted ? '#8b8099' : '#d8d0e8';
+  r(m.x + 3, m.y + 2, 22, 12, 'rgba(0,0,0,0.4)');
+  r(x, y + 2, 2, 4, c); r(x + 2, y + 1, 1, 6, c); r(x + 3, y, 1, 8, c);
+  if (!muted) { r(x + 5, y + 2, 1, 4, c); r(x + 7, y + 1, 1, 6, c); }
+  else { for (var k = 0; k < 4; k++) { r(x + 5 + k, y + 2 + k, 1, 1, '#e03a4a'); r(x + 8 - k, y + 2 + k, 1, 1, '#e03a4a'); } }
+}
 /* tryck på knappar i spelet (paus, ljud) och i pausmenyn; sant om trycket användes */
 function uiTap(lx, ly) {
   if (state !== 'play') return false;
@@ -709,7 +760,7 @@ function uiTap(lx, ly) {
     return true;
   }
   if (inRect(lx, ly, PBTN.x, PBTN.y, PBTN.w, PBTN.h)) { setPause(true); return true; }
-  if (lx > W - 60 && ly < 12) { setMuted(!muted); return true; }
+  if (lx > W - 60 && ly < Math.max(12, minHit())) { setMuted(!muted); return true; }
   return false;
 }
 function canvasXY(e) { var rc = canvas.getBoundingClientRect(); return { x: (e.clientX - rc.left) * W / rc.width, y: (e.clientY - rc.top) * H / rc.height }; }
@@ -724,10 +775,15 @@ function renderPause() {
   if (!document.body.classList.contains('touch')) shadowText('ESC: FORTSÄTT   Q: TILL REPAN', W / 2, 118, 1, '#8b8099', 'center');
 }
 function hasNext() { return doneCount() + 1 < LEVELS.length; }
-function nextLevel() { runScore = lastScore; runDone++; startLevel((lvl + 1) % LEVELS.length); }
+function nextLevel() { runScore = lastScore; foldRun(); runDone++; startLevel((lvl + 1) % LEVELS.length); }
 function recordScore(won) {
   lastScore = runScore + calcScore() + (won ? 500 + Math.max(lives, 0) * 200 : 0);
-  lastRank = (won && hasNext()) ? -1 : previewRank(lastScore);
+  /* poängens delar, så att topplistan kan kontrollera att de går ihop med formeln (se leaderboard/worker.js) */
+  lastParts = { shoes: RUN.shoes + got, kills: RUN.kills + kills, bonus: RUN.bonus + bonus, wins: RUN.wins.concat(won ? [lvl] : []),
+    lifeSum: RUN.lifeSum + (won ? Math.max(lives, 0) : 0), partial: won ? -1 : lvl, frames: RUN.frames };
+  var more = won && hasNext();
+  lastRank = more ? -1 : rankHint();
+  if (!more) finishRun();
 }
 function findSecret() {
   if (secretFound) return;
@@ -742,8 +798,74 @@ function saveEntry(name) {
   list = list.slice(0, 5);
   try { localStorage.setItem('hast_topp5', JSON.stringify(list)); } catch (e) {}
   topCache = list;
+  return entry;
 }
 topCache = loadTop();
+
+/* ---------- gemensam topplista ----------
+   Delas med Turbogalopp via en Cloudflare Worker (leaderboard/). När en omgång börjar hämtas en signerad
+   biljett (/start), och när spelaren skrivit sitt namn skickas poängen och dess delar (/submit).
+   Utan nät eller svar från Workern funkar spelet som förut med en lokal topp 5 på enheten. */
+var LB_URL = 'https://shiny-brook-ae3a.crillelampa.workers.dev', LB_GAME = 'hastskojakten';
+var lbToken = null, lbRunId = 0, lbTop = null, lbTopAt = 0, lbBusy = false, lbBoard = null;
+var nameMsg = '', nameMsgT = 0, boardT = 0;
+var RUN = freshRun(), lastParts = null;
+function freshRun() { return { shoes: 0, kills: 0, bonus: 0, wins: [], lifeSum: 0, frames: 0 }; }
+function partsScore(q) { return 100 * q.shoes + KILL_PTS * q.kills + q.bonus + 500 * q.wins.length + 200 * q.lifeSum; }
+function foldRun() {
+  if (!lastParts) return;
+  RUN.shoes = lastParts.shoes; RUN.kills = lastParts.kills; RUN.bonus = lastParts.bonus; RUN.wins = lastParts.wins.slice(); RUN.lifeSum = lastParts.lifeSum;
+}
+function gc(path, title) {
+  try { if (window.goatcounter && typeof window.goatcounter.count === 'function') window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {}
+}
+function scoreBucket(n) {
+  var steps = [0, 1000, 5000, 10000, 25000, 50000, 100000], i = steps.length - 1;
+  while (i > 0 && n < steps[i]) i--;
+  return i === steps.length - 1 ? steps[i] + '+' : steps[i] + '-' + (steps[i + 1] - 1);
+}
+function finishRun() { gc('spel/hastskojakten/slut/' + scoreBucket(lastScore), 'Hästskojakten: spelet slut, ' + scoreBucket(lastScore) + ' poäng'); }
+function lbFetch(path, opts) {
+  opts = opts || {};
+  var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var tm = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : 0;
+  return fetch(LB_URL + path, { method: opts.method || 'GET', body: opts.body, signal: ctl ? ctl.signal : undefined, headers: opts.body ? { 'Content-Type': 'application/json' } : undefined })
+    .then(function (res) {
+      clearTimeout(tm);
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) { var e = new Error(body.error || 'Fel'); e.status = res.status; e.field = body.field; throw e; }
+        return body;
+      });
+    }, function (err) { clearTimeout(tm); throw err; });
+}
+/* raderna från Workern görs om till { n, s, id }; namn visas bara som canvas-text */
+function lbRows(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(function (q) { return q && typeof q.name === 'string' && typeof q.score === 'number'; }).slice(0, 10)
+    .map(function (q) { return { n: q.name.slice(0, 16), s: q.score, id: typeof q.id === 'number' ? q.id : null }; });
+}
+function lbStart() {
+  var my = ++lbRunId; lbToken = null;
+  lbFetch('/start', { method: 'POST', body: JSON.stringify({ game: LB_GAME }) })
+    .then(function (d) { if (my === lbRunId && d && typeof d.token === 'string') lbToken = d.token; }).catch(function () {});
+}
+function lbLoadTop() {
+  lbFetch('/top?game=' + LB_GAME).then(function (d) { lbTop = lbRows(d.top); lbTopAt = Date.now(); }).catch(function () {});
+}
+/* listan som visas på titelskärmen: den gemensamma när den gick att hämta, annars den lokala */
+function titleRows() { return lbTop || topCache; }
+/* 0-baserad placering som poängen skulle få på topplistan (eller -1) */
+function rankHint() {
+  if (lastScore <= 0) return -1;
+  if (lbToken && lbTop) {
+    var n = 0;
+    for (var i = 0; i < lbTop.length; i++) if (lbTop[i].s >= lastScore) n++;
+    return n < 10 ? n : -1;
+  }
+  return previewRank(lastScore);
+}
+function wantsName() { return lastScore > 0 && (!!lbToken || lastRank >= 0); }
+lbLoadTop();
 function respawn() {
   var p = player;
   p.x = spawn.x; p.y = spawn.y; p.vx = p.vy = 0; p.dead = false; p.platform = null; p.jumpBuf = 0;
@@ -1079,7 +1201,7 @@ function update() {
   else { flash = 0; if (shake > 0) shake--; if (LV.water) updateSea(); }
   if (state === 'play' && paused) return;
   if (state === 'play') {
-    frames++;
+    frames++; RUN.frames++;
     updatePlats(); updatePlayer(); updateEnemies(); updateCrumbles(); updateItems(); updateParts();
     updateCam();
   } else if (state === 'win') {
@@ -1090,6 +1212,9 @@ function update() {
     overT++; updatePlats(); updateParts();
   } else if (state === 'name') {
     if (nameKeyT > 0) nameKeyT--;
+    if (nameMsgT > 0) nameMsgT--;
+  } else if (state === 'board') {
+    boardT++;
   }
 }
 
@@ -1475,7 +1600,8 @@ function doneCount() { var n = 0; for (var i = 0; i < LEVELS.length; i++) if (do
 function newRun() {
   runScore = 0; deaths = 0; lives = MAX_LIVES; shoeRun = 0; runDone = 0; paused = false;
   doneLv = []; for (var i = 0; i < LEVELS.length; i++) doneLv.push(false);
-  lastScore = 0;
+  lastScore = 0; RUN = freshRun(); lastParts = null;
+  lbStart(); gc('spel/hastskojakten/start', 'Hästskojakten: start');
 }
 function playable(i) { return i < openLvls() && !doneLv[i]; }
 function firstPlayable(from) { for (var k = 0; k < LEVELS.length; k++) { var i = (from + k) % LEVELS.length; if (playable(i)) return i; } return 0; }
@@ -1493,15 +1619,17 @@ function playFromHub(i) {
   selLvl = i; startCountIn(i);
 }
 function backToHub() {
-  runScore = lastScore; doneLv[lvl] = true; runDone = doneCount();
+  runScore = lastScore; foldRun(); doneLv[lvl] = true; runDone = doneCount();
   selLvl = firstPlayable(lvl + 1);
   toHub();
 }
 function endRunFromHub() {
-  lastScore = runScore; lastRank = previewRank(lastScore);
-  if (lastRank >= 0) toName(); else toTitle();
+  lastScore = runScore;
+  lastParts = { shoes: RUN.shoes, kills: RUN.kills, bonus: RUN.bonus, wins: RUN.wins.slice(), lifeSum: RUN.lifeSum, partial: -1, frames: RUN.frames };
+  lastRank = rankHint(); finishRun();
+  if (wantsName()) toName(); else toTitle();
 }
-var HUB = { listX: 144, listY: 17, lineH: 9, listW: 82, play: { x: 104, y: 129, w: 56, h: 13 }, quit: { x: 2, y: 131, w: 46, h: 11 } };
+var HUB = { listX: 144, listY: 17, lineH: 9, listW: 82, play: { x: 104, y: 129, w: 56, h: 13 }, quit: { x: 2, y: 131, w: 46, h: 11 }, prev: { x: 84, y: 129, w: 16, h: 14 }, next: { x: 164, y: 129, w: 16, h: 14 } };
 
 /* troféerna, en för varje låt */
 function drawTrophy(i, x, y) {   // x, y = mitt nedtill
@@ -1642,15 +1770,16 @@ function renderHub() {
   var all = doneCount(), pulse = Math.floor(time / 30) % 2;
   ctx.fillStyle = 'rgba(10,6,16,0.72)'; ctx.fillRect(0, 128, W, 16);
   shadowText('POÄNG', 52, 130, 1, '#b9aed0'); shadowText(String(runScore), 52, 137, 1, '#ffe08a');
-  for (var h = 0; h < Math.min(lives, 6); h++) { r(166 + h * 6, 136, 2, 2, '#e03a4a'); r(168 + h * 6, 136, 2, 2, '#e03a4a'); r(167 + h * 6, 137, 3, 2, '#e03a4a'); }
-  shadowText('LIV', 166, 130, 1, '#b9aed0');
+  for (var h = 0; h < Math.min(lives, 6); h++) { r(188 + h * 6, 136, 2, 2, '#e03a4a'); r(190 + h * 6, 136, 2, 2, '#e03a4a'); r(189 + h * 6, 137, 3, 2, '#e03a4a'); }
+  shadowText('LIV', 188, 130, 1, '#b9aed0');
   shadowText('KLARA', 252, 130, 1, '#b9aed0', 'right'); shadowText(all + '/' + LEVELS.length, 252, 137, 1, '#8fe08a', 'right');
   var P = HUB.play, can = playable(selLvl);
   r(P.x, P.y, P.w, P.h, can ? (pulse ? '#f2c14e' : '#d9a93a') : '#4a4060'); r(P.x, P.y + P.h - 2, P.w, 2, can ? '#8a5a10' : '#2a2438');
   text(can ? 'SPELA' : (doneLv[selLvl] ? 'KLAR' : 'LÅST'), P.x + P.w / 2, P.y + 3, 1, '#1a0f05', 'center');
   var Q = HUB.quit; r(Q.x, Q.y, Q.w, Q.h, '#4a2430'); text('AVSLUTA', Q.x + Q.w / 2, Q.y + 3, 1, '#f0d8e0', 'center');
+  [HUB.prev, HUB.next].forEach(function (a, ai) { r(a.x, a.y, a.w, a.h, '#2a2238'); r(a.x, a.y + a.h - 1, a.w, 1, '#120c1a'); text(ai ? '>' : '<', a.x + a.w / 2, a.y + 4, 1, '#f2c14e', 'center'); });
   shadowText('REPAN', 3, 120, 1, '#f2c14e');
-  if (songFail[LEVELS[selLvl].song] && can) shadowText('LÅTFILEN SAKNAS', 196, 90, 1, '#ffffff', 'center');
+  if (songFail[LEVELS[selLvl].song] && can) { ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(198, 100, 32, 20); text('LÅTFILEN', 214, 105, 1, '#ffffff', 'center'); text('SAKNAS', 214, 112, 1, '#ffffff', 'center'); }
   if (HS.count) {
     var n = Math.min(4, Math.floor(HS.count.t / 30) + 1);
     ctx.fillStyle = 'rgba(0,0,0,' + Math.min(0.5, HS.count.t / 125).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H);
@@ -1768,12 +1897,13 @@ function renderTitle() {
   var sw = textWidth('OCH HÄSTSKOJAKTEN', 2);
   shadowText('OCH HÄSTSKOJAKTEN', W / 2, 61, 2, '#d8d0e8', 'center');
   drawShoe(Math.round(W / 2 - sw / 2 - 15), 62); drawShoe(Math.round(W / 2 + sw / 2 + 6), 62);
+  var rowsT = titleRows();
   shadowText('TOPP 5', W / 2, 80, 1, '#b9aed0', 'center');
   for (i = 0; i < 5; i++) {
-    var y = 90 + i * 8, e = topCache[i];
+    var y = 90 + i * 8, e = rowsT[i];
     var col = e ? (i === 0 ? '#ffe08a' : '#d8d0e8') : '#4a4060';
     shadowText((i + 1) + '.', 78, y, 1, col);
-    shadowText(e ? e.n : '---', 90, y, 1, col);
+    shadowText(e ? e.n.slice(0, 12) : '---', 90, y, 1, col);
     shadowText(e ? String(e.s) : '0', 178, y, 1, col, 'right');
   }
   if (Math.floor(time / 30) % 2) shadowText('TRYCK FÖR ATT SPELA', W / 2, 136, 1, '#f2c14e', 'center');
@@ -1784,9 +1914,11 @@ function renderName() {
   drawSky(cx); drawFar(cx); drawTrees(cx); drawAsh();
   ctx.fillStyle = 'rgba(3,1,8,0.6)'; ctx.fillRect(0, 0, W, H);
   if (flash > 0) { ctx.fillStyle = 'rgba(190,200,255,' + (flash * 0.22).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
-  shadowText(lastRank === 0 ? 'NYTT REKORD!' : 'PLACERING ' + (lastRank + 1), W / 2, 6, 2, '#8fe08a', 'center');
+  shadowText(lastRank === 0 ? 'NYTT REKORD!' : lastRank > 0 ? 'PLACERING ' + (lastRank + 1) : 'BRA KÖRT!', W / 2, 6, 2, '#8fe08a', 'center');
   shadowText('POÄNG: ' + lastScore, W / 2, 24, 1, '#ffe08a', 'center');
-  shadowText('SKRIV DITT NAMN', W / 2, 35, 1, '#b9aed0', 'center');
+  if (lbBusy) shadowText('SKICKAR...', W / 2, 35, 1, '#ffe08a', 'center');
+  else if (nameMsgT > 0) shadowText(nameMsg, W / 2, 35, 1, '#ff8a7a', 'center');
+  else shadowText('SKRIV DITT NAMN', W / 2, 35, 1, '#b9aed0', 'center');
   var x0 = 93;
   for (i = 0; i < 5; i++) {
     var sx = x0 + i * 14, ch = nameBuf[i];
@@ -1806,6 +1938,31 @@ function renderName() {
   }
 }
 
+function renderBoard() {
+  var cx = (time * 0.4) % 800, i, B = lbBoard;
+  drawSky(cx); drawFar(cx); drawTrees(cx); drawAsh();
+  ctx.fillStyle = 'rgba(3,1,8,0.7)'; ctx.fillRect(0, 0, W, H);
+  shadowText('TOPPLISTAN', W / 2, 3, 2, '#f2c14e', 'center');
+  var n = Math.min(B.rows.length, 10);
+  for (i = 0; i < n; i++) {
+    var e = B.rows[i], y = 17 + i * 9, mine = B.online ? (B.id != null && e.id === B.id) : i === B.idx;
+    if (mine) { r(50, y - 2, 156, 9, 'rgba(143,224,138,0.22)'); r(50, y - 2, 156, 1, 'rgba(143,224,138,0.5)'); }
+    var col = mine ? '#8fe08a' : i === 0 ? '#ffe08a' : '#d8d0e8';
+    shadowText((i + 1) + '.', 66, y, 1, col, 'right');
+    shadowText(e.n, 72, y, 1, col);
+    shadowText(String(e.s), 200, y, 1, col, 'right');
+  }
+  if (!n) shadowText('INGA RESULTAT ÄNNU', W / 2, 50, 1, '#8b8099', 'center');
+  if (B.online && B.rank > n) {
+    shadowText('...', W / 2, 17 + n * 9 - 2, 1, '#8b8099', 'center');
+    var y2 = 17 + n * 9 + 6;
+    r(50, y2 - 2, 156, 9, 'rgba(143,224,138,0.22)'); r(50, y2 - 2, 156, 1, 'rgba(143,224,138,0.5)');
+    shadowText(B.rank + '.', 66, y2, 1, '#8fe08a', 'right'); shadowText(B.name, 72, y2, 1, '#8fe08a'); shadowText(String(B.score), 200, y2, 1, '#8fe08a', 'right');
+  }
+  var msg = B.online ? (B.rank <= 10 ? 'PLATS ' + B.rank + ' PÅ TOPPLISTAN!' : 'DIN PLATS: ' + B.rank) : B.note;
+  shadowText(msg, W / 2, 118, 1, B.online ? '#8fe08a' : '#ffb07a', 'center');
+  if (boardT > 40 && Math.floor(time / 30) % 2) shadowText('TRYCK FÖR ATT FORTSÄTTA', W / 2, 132, 1, '#b9aed0', 'center');
+}
 function rankLine(y) {
   if (lastRank === 0) shadowText('NYTT REKORD!', W / 2, y, 1, '#8fe08a', 'center');
   else if (lastRank > 0) shadowText('PLACERING ' + (lastRank + 1) + ' PÅ TOPPLISTAN', W / 2, y, 1, '#8fe08a', 'center');
@@ -1826,7 +1983,7 @@ function renderWinOverlay() {
   if (hasNext()) {
     var left = Math.max(1, Math.ceil(((LV.winDelay || 0) + AUTO_NEXT - winT) / 60));
     shadowText('TILLBAKA TILL REPAN OM ' + left + (winT > (LV.winDelay || 0) + 60 ? ' - TRYCK FÖR ATT GÅ DIREKT' : ''), W / 2, 126, 1, '#ffe08a', 'center');
-  } else if (winT > (LV.winDelay || 0) + 60 && Math.floor(time / 30) % 2) shadowText(lastRank >= 0 ? 'TRYCK FÖR ATT SKRIVA DITT NAMN' : 'TRYCK FÖR ATT FORTSÄTTA', W / 2, 130, 1, '#b9aed0', 'center');
+  } else if (winT > (LV.winDelay || 0) + 60 && Math.floor(time / 30) % 2) shadowText(wantsName() ? 'TRYCK FÖR ATT SKRIVA DITT NAMN' : 'TRYCK FÖR ATT FORTSÄTTA', W / 2, 130, 1, '#b9aed0', 'center');
 }
 
 function renderOverOverlay() {
@@ -1836,7 +1993,7 @@ function renderOverOverlay() {
   shadowText('MONSTER: ' + kills + ' x ' + KILL_PTS, W / 2, 66, 1, '#d8d0e8', 'center');
   shadowText('POÄNG: ' + lastScore, W / 2, 80, 2, '#ffe08a', 'center');
   rankLine(98);
-  if (overT > 60 && Math.floor(time / 30) % 2) shadowText(lastRank >= 0 ? 'TRYCK FÖR ATT SKRIVA DITT NAMN' : 'TRYCK FÖR ATT FORTSÄTTA', W / 2, 114, 1, '#b9aed0', 'center');
+  if (overT > 60 && Math.floor(time / 30) % 2) shadowText(wantsName() ? 'TRYCK FÖR ATT SKRIVA DITT NAMN' : 'TRYCK FÖR ATT FORTSÄTTA', W / 2, 114, 1, '#b9aed0', 'center');
 }
 
 var FSBTN = { x: 196, y: 3, w: 56, h: 11 };
@@ -1853,14 +2010,18 @@ function drawPhoneTips() {
   }
 }
 var domState = '';
+/* prefers-reduced-motion: ingen skärmskakning och bara svaga blixtar */
+var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 function render() {
+  if (RM.matches) { shake = 0; if (flash > 0.3) flash = 0.3; if (LV4 && LV4.flash > 0.25) LV4.flash = 0.25; }
   if (state !== domState) { domState = state; document.body.setAttribute('data-state', state); }
-  renderInner(); ctx.setTransform(SC, 0, 0, SC, 0, 0); drawPhoneTips();
+  renderInner(); ctx.setTransform(SC, 0, 0, SC, 0, 0); drawMuteBtn(); drawPhoneTips();
 }
 function renderInner() {
   ctx.setTransform(SC, 0, 0, SC, 0, 0);
   if (state === 'title') { renderTitle(); return; }
   if (state === 'name') { renderName(); return; }
+  if (state === 'board') { renderBoard(); return; }
   if (state === 'select') { renderSelect(); return; }
   if (state === 'levels') { renderHub(); return; }
   ctx.setTransform(SC, 0, 0, SC, 0, 0);
@@ -1884,6 +2045,7 @@ function toLevels() { newRun(); toHub(); }
 function leaveHub() { if (HS.count) return; if (doneCount() === 0) toSelect(); else endRunFromHub(); }
 function toTitle() {
   state = 'title'; topCache = loadTop();
+  if (Date.now() - lbTopAt > 20000) lbLoadTop();
   document.body.classList.remove('playing'); keys.left = keys.right = keys.jump = false;
   try { music.pause(); } catch (e) {}
 }
@@ -1894,20 +2056,49 @@ function keyRect(i) {
   return { x: 10 + c * 30, y: 64 + rw * 18, w: i === 30 ? 56 : 26, h: 15 };
 }
 function toName() {
-  state = 'name'; nameBuf = ''; nameKey = -1; nameKeyT = 0;
+  state = 'name'; nameBuf = ''; nameKey = -1; nameKeyT = 0; nameMsg = ''; nameMsgT = 0; lbBusy = false;
   var last = '';
   try { last = localStorage.getItem('hast_namn') || ''; } catch (e) {}
   namePlace = (last || CONFIG.members[sel].name).slice(0, 5);
   document.body.classList.remove('playing'); keys.left = keys.right = keys.jump = false;
 }
-function nameType(ch) { if (nameBuf.length < 5) nameBuf += ch; }
+function nameType(ch) { if (nameBuf.length < 5 && !lbBusy) nameBuf += ch; }
 function nameConfirm() {
+  if (lbBusy) return;
   var n = nameBuf.length ? nameBuf : namePlace;
+  if (n.length < 2) { nameMsg = 'MINST 2 TECKEN'; nameMsgT = 150; sfx.hurt(); return; }
   try { localStorage.setItem('hast_namn', n); } catch (e) {}
-  saveEntry(n); toTitle();
+  var q = lastParts;
+  if (!lbToken || !q || partsScore(q) !== lastScore) { finishName(n, null, 'SPARAT PÅ DEN HÄR ENHETEN'); return; }
+  lbBusy = true;
+  var tok = lbToken;
+  lbFetch('/submit', { method: 'POST', body: JSON.stringify({ token: tok, name: n, score: lastScore, playTime: Math.round(q.frames / 60 * 100) / 100,
+      shoes: q.shoes, kills: q.kills, bonus: q.bonus, wins: q.wins, partial: q.partial, lifeSum: q.lifeSum, shoeRun: shoeRun }) })
+    .then(function (d) { lbBusy = false; if (lbToken === tok) lbToken = null; finishName(n, d, ''); })
+    .catch(function (err) {
+      lbBusy = false;
+      if (err && err.field === 'name') { nameMsg = 'VÄLJ ETT ANNAT NAMN'; nameMsgT = 200; sfx.hurt(); return; }
+      if (err && (err.status === 409 || err.status === 400)) { if (lbToken === tok) lbToken = null; }
+      finishName(n, null, err && err.status === 429 ? 'FÖR MÅNGA FÖRSÖK - SPARAT HÄR' : 'TOPPLISTAN NÅS INTE - SPARAT HÄR');
+    });
+}
+/* sparar lokalt (alltid) och visar listan: Workerns om svaret kom, annars den lokala */
+function finishName(n, d, note) {
+  saveEntry(n);
+  if (d && d.top) {
+    lbTop = lbRows(d.top); lbTopAt = Date.now();
+    lbBoard = { rows: lbTop, id: typeof d.id === 'number' ? d.id : null, idx: -1, rank: d.rank | 0, name: n, score: lastScore, online: true, note: '' };
+    gc('spel/hastskojakten/topplista', 'Hästskojakten: skickat till topplistan');
+  } else {
+    var rows = loadTop(), idx = -1;
+    for (var i = 0; i < rows.length; i++) if (rows[i].n === n && rows[i].s === lastScore) { idx = i; break; }
+    lbBoard = { rows: rows, id: null, idx: idx, rank: idx + 1, name: n, score: lastScore, online: false, note: note };
+  }
+  state = 'board'; boardT = 0; document.body.classList.remove('playing');
 }
 function namePress(i) {
   var k = NKEYS[i];
+  if (lbBusy) return;
   nameKey = i; nameKeyT = 8;
   if (k === 'DEL') nameBuf = nameBuf.slice(0, -1);
   else if (k === 'OK') { nameConfirm(); return; }
@@ -1915,14 +2106,19 @@ function namePress(i) {
   sfx.key();
 }
 function endTap() {
-  if (state === 'win') { if (winT > (LV.winDelay || 0) + 60) { if (hasNext()) backToHub(); else if (lastRank >= 0) toName(); else toTitle(); } }
-  else if (state === 'over') { if (overT > 60) { if (lastRank >= 0) toName(); else toTitle(); } }
+  if (state === 'win') { if (winT > (LV.winDelay || 0) + 60) { if (hasNext()) backToHub(); else if (wantsName()) toName(); else toTitle(); } }
+  else if (state === 'over') { if (overT > 60) { if (wantsName()) toName(); else toTitle(); } }
 }
 function pressJump() { if (state === 'play' && player) player.jumpBuf = 6; }
 
 window.addEventListener('keydown', function (e) {
   var used = true;
   audioInit();
+  if (state === 'board') {
+    if (boardT > 40 && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape')) toTitle();
+    if (e.code === 'KeyM') setMuted(!muted);
+    e.preventDefault(); return;
+  }
   if (state === 'name') {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Backspace') { nameBuf = nameBuf.slice(0, -1); e.preventDefault(); return; }
@@ -1980,6 +2176,8 @@ canvas.addEventListener('pointerdown', function (e) {
   audioInit();
   var rc = canvas.getBoundingClientRect();
   var lx = (e.clientX - rc.left) * W / rc.width, ly = (e.clientY - rc.top) * H / rc.height;
+  if (muteScreen()) { var mr = muteRect(); if (inRect(lx, ly, mr.x, mr.y, mr.w, mr.h)) { setMuted(!muted); sfx.key(); return; } }
+  if (state === 'board') { if (boardT > 40) toTitle(); return; }
   if (state === 'title') { if (fsAvail() && inRect(lx, ly, FSBTN.x, FSBTN.y, FSBTN.w, FSBTN.h)) { goFull(); return; } toSelect(); return; }
   if (state === 'name') {
     for (var ni = 0; ni < NKEYS.length; ni++) {
@@ -1998,6 +2196,8 @@ canvas.addEventListener('pointerdown', function (e) {
     var Q = HUB.quit, P = HUB.play;
     if (inRect(lx, ly, Q.x, Q.y, Q.w, Q.h)) { leaveHub(); return; }
     if (inRect(lx, ly, P.x, P.y, P.w, P.h)) { playFromHub(selLvl); return; }
+    if (inRect(lx, ly, HUB.prev.x, HUB.prev.y, HUB.prev.w, HUB.prev.h)) { moveHub(-1); return; }
+    if (inRect(lx, ly, HUB.next.x, HUB.next.y, HUB.next.w, HUB.next.h)) { moveHub(1); return; }
     if (lx >= HUB.listX && lx <= HUB.listX + HUB.listW) {
       var li = Math.floor((ly - HUB.listY + 2) / HUB.lineH);
       if (li >= 0 && li < LEVELS.length && playable(li) && !HS.count) { if (li === selLvl) playFromHub(li); else { selLvl = li; hubSelectSound(li); } }
@@ -2079,9 +2279,13 @@ window.addEventListener('resize', resize);
 resize();
 
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) music.pause();
-  else if (state === 'play' || state === 'win' || state === 'over' || state === 'name') { var p = music.play(); if (p && p.catch) p.catch(function () {}); }
+  if (document.hidden) { music.pause(); return; }
+  if (AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} }
+  /* musiken kommer tillbaka bara där den ska spela: inte i pausmenyn, inte i repan */
+  if (wantMusic()) { var p = music.play(); if (p && p.catch) p.catch(function () {}); }
 });
+/* på touch räknas först när fingret släpps som en tryckning som får starta ljud (iOS) */
+['pointerup', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, audioInit, true); });
 
 /* =========================================================
    BANA 2: TA MIG TILL HAVET
