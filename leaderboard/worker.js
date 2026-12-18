@@ -55,12 +55,14 @@ const TG_TOKEN_MAX_AGE = (TG_MAX_PLAY_TIME + 5 * 60) * 1000;
 // Ändrar ni banorna eller poängen behöver tabellerna följa med (se README.md).
 const HK_LEVELS = [
   //        hästskor, fiender (med gott om marginal), bonus (guldsko 500 + livsklunk 200 st + alla hästskor 1000 + ev. flagga/boss),
-  //        snabbaste tänkbara tid (s) för att ta sig i mål (bredd i rutor * 16 px / ca 400 px/s)
-  { name: 'SVART BECK',        shoes: 146, kills: 70,  bonus: 1900, minSecs: 20 },
-  { name: 'TA MIG TILL HAVET', shoes: 254, kills: 100, bonus: 7300, minSecs: 28 },   // inkl. 5000 för flaggstången
-  { name: 'VULKANVINTER',      shoes: 186, kills: 75,  bonus: 1700, minSecs: 18 },
-  { name: 'STORMENS ÖGA',      shoes: 228, kills: 45,  bonus: 1700, minSecs: 16 },
-  { name: 'AKTA',              shoes: 188, kills: 40,  bonus: 3700, minSecs: 15 },   // inkl. 2000 för revisorn
+  //        minSecs = fysiskt omöjligt snabbare: 0,8 * kortaste väg till målet / 300 px/s (högre än all fart i spelet: cykel 3,4 px/bild
+  //        = 204 px/s, gång 102 px/s), men högst 40 % av en ärlig tid. Vägen = (banbredd i rutor - 30) * 16 px - startpunkt:
+  //        7277 / 10893 / 7042 / 6402 / (AKTA: bossfajt, 10 s fast) / 8448 / 7360 / 7552 px. Ärliga tider: gång ~71 s, cykel ~53 s.
+  { name: 'SVART BECK',        shoes: 146, kills: 70,  bonus: 1900, minSecs: 19 },
+  { name: 'TA MIG TILL HAVET', shoes: 254, kills: 100, bonus: 7300, minSecs: 21 },   // inkl. 5000 för flaggstången
+  { name: 'VULKANVINTER',      shoes: 186, kills: 75,  bonus: 1700, minSecs: 15 },
+  { name: 'STORMENS ÖGA',      shoes: 228, kills: 45,  bonus: 1700, minSecs: 17 },
+  { name: 'AKTA',              shoes: 188, kills: 40,  bonus: 3700, minSecs: 10 },   // inkl. 2000 för revisorn
   { name: 'REKVIEM',           shoes: 361, kills: 50,  bonus: 1900, minSecs: 22 },
   { name: 'SKJUT MIG NU',      shoes: 250, kills: 50,  bonus: 1900, minSecs: 19 },
   { name: 'SKOG OCH BETONG',   shoes: 376, kills: 65,  bonus: 2100, minSecs: 20 }
@@ -68,8 +70,9 @@ const HK_LEVELS = [
 const HK_MAX_LIVES = 5;                  // LIFE_CAP i spelet
 const HK_MAX_PLAY_TIME = 2 * 60 * 60;
 const HK_TOKEN_MAX_AGE = (HK_MAX_PLAY_TIME + 15 * 60) * 1000;   // inkl. tid i replokalen mellan banorna
-const HK_MAX_SHOES_PER_SEC = 15;         // tätaste hästskoraderna vid full fart är ca 8/s
-const HK_MAX_KILLS_PER_SEC = 3;
+// Tätast: 40 hästskor inom 300 px (en sekund i 300 px/s), uppmätt över alla banor, så det är ett fysiskt tak.
+const HK_MAX_SHOES_PER_SEC = 40;
+const HK_MAX_KILLS_PER_SEC = 15;         // fiender är ~10 px; fler än så hinner man inte stampa
 
 const GAME_RULES = {
   turbogalopp: { maxTokenAge: TG_TOKEN_MAX_AGE, plausible: plausibleTurbogalopp },
