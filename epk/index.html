@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f1e9">
+<title>häst – EPK / presskit</title>
+<meta name="description" content="Presskit för häst, grungeband från Uppsala. Bio, musik, pressbilder, spelningar, teknik och kontakt för bokning.">
+<link rel="canonical" href="https://haest.se/epk/">
+<!-- Olistad tills bandet bestämt sig: ta bort raden nedan och lägg till sidan i sitemap.xml för att synas på Google. -->
+<meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="häst">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://haest.se/epk/">
+<meta property="og:title" content="häst – EPK / presskit">
+<meta property="og:description" content="Vrålande balader på svenska. Bio, musik, pressbilder och bokning.">
+<meta property="og:image" content="https://haest.se/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://haest.se/assets/og-image.jpg">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+:root{--paper:#f2f1e9;--ink:#101310;--orange:#ff6507;--lime:#b1ff25;--muted:#55574f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:15px;top:-100px;z-index:30;padding:12px;background:var(--lime)}.skip-link:focus{top:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.mono{font-family:'Courier New',monospace}
+.black{font-family:'Arial Black',Arial,sans-serif;font-weight:900}
+
+/* Topp */
+.top{border-bottom:3px solid var(--ink)}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-family:'Courier New',monospace;font-size:14px}
+.top-bar a{text-decoration:none;border-bottom:1px solid}
+.lang a[aria-current]{background:var(--ink);color:var(--paper);border:0;padding:0 4px}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:10px 0 24px}
+.hero h1{margin:0;font-family:'Arial Black',Arial,sans-serif;font-size:clamp(88px,22vw,260px);line-height:.82;letter-spacing:-.06em;transform:scaleX(.86);transform-origin:left bottom}
+.hero .tag{background:var(--orange);padding:10px 14px;font-family:'Courier New',monospace;font-size:15px;max-width:280px}
+.oneliner{font-size:clamp(22px,3.2vw,38px);line-height:1.1;margin:0 0 24px;max-width:780px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);margin:0}
+.facts div{padding:10px 12px 14px 0;border-right:1px solid var(--ink)}.facts div:last-child{border-right:0}
+.facts dt{font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:700}
+
+/* Sektioner */
+section{padding:44px 0;border-bottom:3px solid var(--ink)}
+section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 22px;font-family:'Arial Black',Arial,sans-serif;font-size:clamp(30px,4.6vw,52px);line-height:1;text-transform:uppercase;letter-spacing:-.02em}
+section h2 .num{font-family:'Courier New',monospace;font-size:14px;font-weight:400;letter-spacing:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.card{background:#fff;border:1px solid var(--ink);padding:18px 20px}
+.card h3{margin:0 0 8px;font-family:'Courier New',monospace;font-size:13px;text-transform:uppercase}
+.card p{margin:0 0 10px}.card p:last-child{margin:0}
+.copy{font-family:'Courier New',monospace;font-size:12px;background:none;border:1px solid var(--ink);padding:3px 8px;cursor:pointer;float:right}
+.copy:hover{background:var(--lime)}
+.lineup{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.lineup li{padding:10px 10px 10px 0;border-right:1px solid var(--ink)}.lineup li:last-child{border-right:0}
+.lineup strong{display:block;font-size:20px}
+.lineup span{font-family:'Courier New',monospace;font-size:13px;color:var(--muted)}
+
+/* Musik */
+.player{border:1px solid var(--ink);background:var(--ink);min-height:80px}
+.player iframe{display:block;border:0}
+.releases{list-style:none;margin:0;padding:0}
+.releases li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--ink)}
+.releases li:last-child{border-bottom:1px solid var(--ink)}
+.releases .mono{color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.links a{display:inline-block;padding:8px 12px;border:1px solid var(--ink);text-decoration:none;font-weight:700;background:var(--paper)}
+.links a:hover{background:var(--lime)}
+
+/* Bilder */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.photos figure{margin:0;border:1px solid var(--ink);background:#fff}
+.photos img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.photos figcaption{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-family:'Courier New',monospace;font-size:12px}
+.pending{border:2px dashed var(--ink);padding:28px;text-align:center;font-family:'Courier New',monospace}
+
+/* Live */
+.gig-list{list-style:none;margin:0;padding:0;font-size:17px}
+.gig-list li{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--ink)}
+.gig-date{font-family:'Courier New',monospace;font-weight:700;white-space:nowrap}
+.gig-venue{font-weight:700}.gig-city{color:var(--muted)}
+.gig-past{color:#5f6058}
+.highlight{background:var(--lime);padding:0 4px}
+
+/* Citat */
+.quotes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.quotes li{background:var(--orange);padding:18px;font-size:clamp(18px,2vw,22px);line-height:1.2;font-weight:700}
+.quotes cite{display:block;margin-top:12px;font-style:normal;font-weight:400;font-family:'Courier New',monospace;font-size:13px}
+.sounds{margin:20px 0 0;font-family:'Courier New',monospace}
+
+/* Teknik / stage plot */
+.stage{position:relative;border:3px solid var(--ink);background:#fff;aspect-ratio:2/1;max-width:820px;font-size:13px}
+.stage .lbl{position:absolute;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.stage .amp{position:absolute;top:8%;width:17%;padding:0 4px;height:14%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:12px}
+.stage .drums{position:absolute;top:6%;left:40%;width:22%;height:34%;border:2px dashed var(--muted);background:#e4e4e7;display:flex;align-items:center;justify-content:center;font-weight:700}
+.stage .pos{position:absolute;top:52%;width:18%;text-align:center}
+.stage .pos b{display:flex;margin:0 auto 6px;width:48px;height:48px;border:3px solid var(--ink);border-radius:50%;align-items:center;justify-content:center;font-family:'Arial Black',Arial,sans-serif}
+.stage .audience{position:absolute;left:-3px;right:-3px;bottom:-34px;height:30px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;letter-spacing:.4em;font-size:12px;font-weight:700}
+.inputs{width:100%;border-collapse:collapse;font-size:15px}
+.inputs th,.inputs td{text-align:left;padding:7px 8px;border-top:1px solid var(--ink)}
+.inputs th{font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase}
+
+/* Kontakt */
+.contact-big{display:inline-block;font-family:'Arial Black',Arial,sans-serif;font-size:clamp(26px,5vw,56px);text-decoration:none;border-bottom:4px solid;line-height:1.1}
+.contact-big:hover{background:var(--lime)}
+footer{padding:20px 0 40px;font-family:'Courier New',monospace;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Språk */
+[data-lang="en"] .sv,[data-lang="sv"] .en{display:none}
+
+@media(max-width:760px){
+  .two,.quotes{grid-template-columns:1fr}
+  .facts,.lineup{grid-template-columns:1fr 1fr}
+  .facts div:nth-child(2),.lineup li:nth-child(2){border-right:0}
+  .hero{grid-template-columns:1fr}
+  .gig-list li{grid-template-columns:110px 1fr}
+  .stage{font-size:11px;aspect-ratio:1/1}.stage .amp{font-size:9px;height:12%}.stage .pos{top:48%}
+}
+@media print{
+  .skip-link,.copy,.lang,.player{display:none}
+  section{break-inside:avoid;padding:20px 0}
+  body{background:#fff}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-lang="sv">
+<a class="skip-link" href="#bio">Hoppa till innehållet</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="../">← haest.se</a>
+      <span class="lang" aria-label="Språk"><a href="#sv" data-set-lang="sv" aria-current="true">SV</a> / <a href="#en" data-set-lang="en">EN</a></span>
+    </div>
+    <div class="hero">
+      <h1 aria-label="häst">HÄST</h1>
+      <p class="tag"><span class="sv">EPK / presskit<br>Grunge från Uppsala</span><span class="en">EPK / press kit<br>Grunge from Uppsala, Sweden</span></p>
+    </div>
+    <p class="oneliner"><span class="sv">Vrålande balader på svenska. Punk-slarvig grunge, typ som om Nirvana kom från Eskilstuna.</span><span class="en">Roaring ballads in Swedish. Soft, punk-sloppy grunge, as if Nirvana had grown up in a Swedish factory town.</span></p>
+    <dl class="facts">
+      <div><dt><span class="sv">Från</span><span class="en">From</span></dt><dd>Uppsala, <span class="sv">Sverige</span><span class="en">Sweden</span></dd></div>
+      <div><dt><span class="sv">Bildat</span><span class="en">Formed</span></dt><dd>2025</dd></div>
+      <div><dt>Genre</dt><dd>Grunge / alt-rock</dd></div>
+      <div><dt><span class="sv">Senaste singel</span><span class="en">Latest single</span></dt><dd>Akta (2026)</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main id="main">
+<section id="bio">
+  <div class="wrap">
+    <h2>Bio <span class="num">01 /</span></h2>
+    <div class="two">
+      <div class="card">
+        <button class="copy" type="button" data-copy="bio-short">Kopiera</button>
+        <h3 class="sv">Kort bio</h3><h3 class="en">Short bio</h3>
+        <div id="bio-short">
+          <p class="sv">häst är ett grungeband från Uppsala som spelar vrålande balader på svenska. En doom-basist, en Lars Ulrich-inspirerad trummis, en Orphei Dräng på gitarr och en sångare som lika gärna kunnat heta Kent. Punk-slarvig grunge, typ som om Nirvana kom från Eskilstuna. Senaste singeln heter ”Akta”.</p>
+          <p class="en">häst is a grunge band from Uppsala, Sweden, playing roaring ballads in Swedish. A doom bassist, a Lars Ulrich-inspired drummer, a choir-trained guitarist and a singer who belts every chorus. Soft, punk-sloppy grunge, as if Nirvana had grown up in a Swedish factory town. For fans of Dungen, Pixies and Jeff Buckley. Latest single: “Akta”.</p>
+        </div>
+      </div>
+      <div class="card">
+        <button class="copy" type="button" data-copy="bio-long">Kopiera</button>
+        <h3 class="sv">Lång bio</h3><h3 class="en">Long bio</h3>
+        <div id="bio-long">
+          <div class="sv">
+            <p>häst bildades i Uppsala 2025 och har sedan dess släppt fem singlar: ”Svart beck”, ”Rekviem”, ”Skjut mig nu”, ”Stormens öga” och senast ”Akta” i september 2026. Bandet skriver vrålande balader på svenska, med mjuk grunge och 90-talsalt i botten och en refräng som alltid får ta plats.</p>
+            <p>Lyssnare har jämfört dem med Dungen, Pixies och Jeff Buckley. Själva säger de att det låter som om Nirvana kom från Eskilstuna och hade en skiva som hette Smells like Sonic Youth.</p>
+            <p>häst har spelat på bland annat Kulturhuset i Stockholm och Kafe De Luxe i Växjö.</p>
+          </div>
+          <div class="en">
+            <p>häst formed in Uppsala, Sweden, in 2025 and has since released five singles: “Svart beck”, “Rekviem”, “Skjut mig nu”, “Stormens öga” and, most recently, “Akta” in September 2026. The band writes roaring ballads in Swedish, built on soft grunge and 90s alt-rock, always with room for a big chorus.</p>
+            <p>Listeners have compared them to Dungen, Pixies and Jeff Buckley. The band itself says it sounds like Nirvana growing up in a small Swedish town with a record called Smells like Sonic Youth.</p>
+            <p>häst has played venues including Kulturhuset in Stockholm and Kafe De Luxe in Växjö.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="lineup" aria-label="Medlemmar">
+      <li><strong>Anton</strong><span class="sv">sång, gitarr</span><span class="en">vocals, guitar</span></li>
+      <li><strong>Berglund</strong><span class="sv">gitarr, kör</span><span class="en">guitar, backing vocals</span></li>
+      <li><strong>Lampa</strong><span class="sv">bas</span><span class="en">bass</span></li>
+      <li><strong>Annsjovis</strong><span class="sv">trummor</span><span class="en">drums</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="musik">
+  <div class="wrap">
+    <h2><span class="sv">Musik</span><span class="en">Music</span> <span class="num">02 /</span></h2>
+    <div class="two">
+      <div>
+        <div class="player spotify-slot" data-track="1VEEz3Ve9GJQIqUpxDwzvs" data-height="152" role="region" aria-label="Spelare för Akta"></div>
+        <div class="player spotify-slot" data-track="6rJhMOM1PLizFBGZvp1qNj" data-height="152" role="region" aria-label="Spelare för Skjut mig nu" style="margin-top:16px"></div>
+      </div>
+      <div>
+        <ol class="releases" reversed>
+          <li><a href="https://open.spotify.com/track/1VEEz3Ve9GJQIqUpxDwzvs" target="_blank" rel="noopener">Akta</a><span class="mono">25 sep 2026</span></li>
+          <li><span>Stormens öga</span><span class="mono">2026</span></li>
+          <li><a href="https://open.spotify.com/track/6rJhMOM1PLizFBGZvp1qNj" target="_blank" rel="noopener">Skjut mig nu</a><span class="mono">2026</span></li>
+          <li><span>Rekviem</span><span class="mono">2026</span></li>
+          <li><span>Svart beck</span><span class="mono">2026</span></li>
+        </ol>
+        <ul class="links">
+          <li><a href="https://open.spotify.com/artist/46Y0N0k3EoQDd82sxmXX8w" target="_blank" rel="noopener">Spotify ↗</a></li>
+          <li><a href="https://music.apple.com/se/artist/h%C3%A4st/1886427358" target="_blank" rel="noopener">Apple Music ↗</a></li>
+          <li><a href="https://www.instagram.com/haest.se/" target="_blank" rel="noopener">Instagram ↗</a></li>
+          <li><a href="https://www.facebook.com/haest.se/" target="_blank" rel="noopener">Facebook ↗</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bilder">
+  <div class="wrap">
+    <h2><span class="sv">Pressbilder</span><span class="en">Press photos</span> <span class="num">03 /</span></h2>
+    <!-- photos:start -->
+    <p class="pending"><span class="sv">Pressbilder i hög upplösning kommer snart. Mejla bandet@haest.se så skickar vi direkt.</span><span class="en">High-resolution press photos coming soon. Email bandet@haest.se and we'll send them right away.</span></p>
+    <!-- photos:end -->
+  </div>
+</section>
+
+<section id="live">
+  <div class="wrap">
+    <h2>Live <span class="num">04 /</span></h2>
+    <ol class="gig-list" id="gig-list">
+      <li><time class="gig-date" datetime="2027-01-15">15 jan 2027</time><span><span class="gig-venue">Kaliber Room</span><span class="gig-city">, Uppsala</span></span></li>
+      <li class="gig-past"><time class="gig-date" datetime="2026-12-05">5 dec 2026</time><span><span class="gig-venue">Kulturhuset, Lilla Studion</span><span class="gig-city">, Stockholm</span> <span class="highlight sv">med CP Westman</span><span class="highlight en">with CP Westman</span></span></li>
+      <li class="gig-past"><time class="gig-date" datetime="2026-11-28">28 nov 2026</time><span><span class="gig-venue">Kafe De Luxe</span><span class="gig-city">, Växjö</span></span></li>
+      <li class="gig-past"><time class="gig-date" datetime="2026-09-30">30 sep 2026</time><span><span class="gig-venue">Kaliber Room</span><span class="gig-city">, Uppsala</span></span></li>
+      <li class="gig-past"><time class="gig-date" datetime="2025-06-13">13 juni 2025</time><span><span class="gig-venue">Lampas Värld</span><span class="gig-city">, Växbo</span></span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="citat">
+  <div class="wrap">
+    <h2><span class="sv">Sagt om häst</span><span class="en">Said about häst</span> <span class="num">05 /</span></h2>
+    <ul class="quotes">
+      <li>“Pixies på svenska” <cite>— DJ P</cite></li>
+      <li>“Lite Rufus Wainwright och Jeff Buckley... Med lite Radiohead och Flaming Lips” <cite>— Laxen</cite></li>
+      <li>“stundvis lite Dungen-vibes... svårt att inte tänka lite på Kent Alkberg-punkigt” <cite>— Lägenhet 25 Production</cite></li>
+    </ul>
+    <p class="sounds"><span class="sv">Låter som:</span><span class="en">For fans of:</span> Dungen, Pixies, Jeff Buckley, Sonic Youth, Kent</p>
+  </div>
+</section>
+
+<section id="teknik">
+  <div class="wrap">
+    <h2><span class="sv">Teknik</span><span class="en">Tech</span> <span class="num">06 /</span></h2>
+    <div class="two">
+      <div>
+        <div class="stage" role="img" aria-label="Stage plot: basförstärkare och gitarrförstärkare 1 till vänster, trummor i mitten, gitarrförstärkare 2 till höger. Framför: bas med pratmick vänster, gitarr 1 med leadsång i mitten, gitarr 2 med kör höger. 230 V vid alla tre positioner.">
+          <span class="lbl" style="left:8px;top:4px">BAKKANT / BACK</span>
+          <div class="amp" style="left:3%"><span><span class="sv">Basstärkare</span><span class="en">Bass amp</span></span></div>
+          <div class="amp" style="left:21.5%;width:17%"><span><span class="sv">Gitarrstärkare 1</span><span class="en">Guitar amp 1</span></span></div>
+          <div class="drums"><span class="sv">Trummor</span><span class="en">Drums</span></div>
+          <div class="amp" style="left:79%"><span><span class="sv">Gitarrstärkare 2</span><span class="en">Guitar amp 2</span></span></div>
+          <div class="pos" style="left:6%"><b>B</b><span class="sv">Bas + pratmick</span><span class="en">Bass + talk mic</span></div>
+          <div class="pos" style="left:41%"><b>G1</b><span class="sv">Gitarr + leadsång</span><span class="en">Guitar + lead vox</span></div>
+          <div class="pos" style="left:76%"><b>G2</b><span class="sv">Gitarr + kör</span><span class="en">Guitar + backing vox</span></div>
+          <div class="audience"><span class="sv">PUBLIK</span><span class="en">AUDIENCE</span></div>
+        </div>
+      </div>
+      <div>
+        <table class="inputs">
+          <thead><tr><th>#</th><th><span class="sv">Kanal</span><span class="en">Channel</span></th><th><span class="sv">Not</span><span class="en">Note</span></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="sv">Baskagge</span><span class="en">Kick</span></td><td></td></tr>
+            <tr><td>2</td><td><span class="sv">Virvel</span><span class="en">Snare</span></td><td></td></tr>
+            <tr><td>3</td><td><span class="sv">Golvpuka</span><span class="en">Floor tom</span></td><td></td></tr>
+            <tr><td>4–5</td><td>Overhead / hihat</td><td><span class="sv">1 hihat, 1 cymbal</span><span class="en">1 hi-hat, 1 cymbal</span></td></tr>
+            <tr><td>6</td><td><span class="sv">Bas</span><span class="en">Bass</span></td><td>DI / mic</td></tr>
+            <tr><td>7</td><td><span class="sv">Gitarr 1</span><span class="en">Guitar 1</span></td><td>Mic</td></tr>
+            <tr><td>8</td><td><span class="sv">Gitarr 2</span><span class="en">Guitar 2</span></td><td>Mic</td></tr>
+            <tr><td>9</td><td><span class="sv">Leadsång</span><span class="en">Lead vocal</span></td><td><span class="sv">mitten</span><span class="en">center</span></td></tr>
+            <tr><td>10</td><td><span class="sv">Kör</span><span class="en">Backing vocal</span></td><td><span class="sv">höger</span><span class="en">stage left</span></td></tr>
+            <tr><td>11</td><td><span class="sv">Pratmick</span><span class="en">Talk mic</span></td><td><span class="sv">bas, vänster</span><span class="en">bass, stage right</span></td></tr>
+          </tbody>
+        </table>
+        <p class="mono" style="font-size:13px"><span class="sv">230 V vid alla tre positioner längst fram.</span><span class="en">230 V power at all three front positions.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt">
+  <div class="wrap">
+    <h2><span class="sv">Bokning &amp; press</span><span class="en">Booking &amp; press</span> <span class="num">07 /</span></h2>
+    <a class="contact-big" href="mailto:bandet@haest.se?subject=h%C3%A4st%20%E2%80%93%20bokning%2Fpress">bandet@haest.se ↗</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><span>HÄST / UPPSALA, SVERIGE</span><a href="../">haest.se</a></footer>
+
+<script>
+// Språkväxling SV/EN. Kommer ihåg valet och följer #en i adressen.
+(() => {
+  const set = lang => {
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-set-lang]').forEach(a => a.toggleAttribute('aria-current', a.dataset.setLang === lang));
+    document.querySelectorAll('.copy').forEach(b => b.textContent = lang === 'en' ? 'Copy' : 'Kopiera');
+  };
+  const start = location.hash === '#en' ? 'en' : (localStorage.getItem('epk-lang') || 'sv');
+  set(start);
+  document.querySelectorAll('[data-set-lang]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); set(a.dataset.setLang); localStorage.setItem('epk-lang', a.dataset.setLang);
+    history.replaceState(null, '', a.dataset.setLang === 'en' ? '#en' : location.pathname);
+  }));
+  // Kopiera bio i valt språk.
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    const box = document.getElementById(b.dataset.copy);
+    const text = [...box.querySelectorAll('.' + document.body.dataset.lang)].map(el => el.innerText.trim()).join('\n\n');
+    try { await navigator.clipboard.writeText(text); b.textContent = '✓'; setTimeout(() => set(document.body.dataset.lang), 1500); } catch (e) { console.error(e); }
+  }));
+  // Spotify-spelare laddas när de närmar sig skärmen.
+  const slots = [...document.querySelectorAll('.spotify-slot[data-track]')];
+  const load = slot => {
+    const id = slot.dataset.track.trim();
+    if (!/^[A-Za-z0-9]{22}$/.test(id)) return;
+    const f = document.createElement('iframe');
+    f.src = `https://open.spotify.com/embed/track/${id}?utm_source=generator`;
+    f.width = '100%'; f.height = slot.dataset.height || '152'; f.loading = 'lazy';
+    f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    f.title = slot.getAttribute('aria-label') || 'Spotify';
+    slot.replaceChildren(f);
+  };
+  if (!('IntersectionObserver' in window)) slots.forEach(load);
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }), { rootMargin: '300px 0px' }); slots.forEach(s => io.observe(s)); }
+})();
+</script>
+<script data-goatcounter="https://haest.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
