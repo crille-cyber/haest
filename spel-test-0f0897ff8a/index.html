@@ -86,10 +86,10 @@ var CONFIG = {
 
 var W = 256, H = 144, TS = 16, COLS = 620, BASE_COLS = 620, ROWS = 9, BECK_Y = 118;
 var SC = 4, camZoom = 1, camZoomT = 1;
-/* på telefon och surfplatta zoomar kameran in, så att figurer och plattformar blir större */
 var IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-var ZBASE = IS_TOUCH ? 1.3 : 1;
-function zoomFor() { return (LV && LV.zoomOut && LV.zoomOut()) ? (ZBASE > 1 ? 0.78 : 0.75) : ZBASE; }
+/* samma synfält på telefon som på dator (16 rutor bredd). Tidigare zoomade telefonen in 1,3x och såg bara 12 rutor */
+var ZBASE = 1;
+function zoomFor() { return (LV && LV.zoomOut && LV.zoomOut()) ? 0.75 : ZBASE; }
 function camK() { return camZoom > 1 ? 1 / camZoom : 1; }
 var camY = 0, lvl = 0, selLvl = 0, LV = null, runScore = 0, LEVELS = [];
 var canvas = document.getElementById('c');
@@ -132,7 +132,7 @@ var FONT = {
   '8': '###|#.#|###|#.#|###', '9': '###|#.#|###|..#|##.',
   '.': '...|...|...|...|.#.', ':': '...|.#.|...|.#.|...', '!': '.#.|.#.|.#.|...|.#.', '-': '...|...|###|...|...',
   '/': '..#|..#|.#.|#..|#..', '?': '##.|..#|.#.|...|.#.', ',': '...|...|...|.#.|#..', '>': '#..|.#.|..#|.#.|#..',
-  '<': '..#|.#.|#..|.#.|..#', ' ': '...|...|...|...|...', '+': '...|.#.|###|.#.|...', '=': '...|###|...|###|...'
+  '<': '..#|.#.|#..|.#.|..#', '%': '#.#|..#|.#.|#..|#.#', ' ': '...|...|...|...|...', '+': '...|.#.|###|.#.|...', '=': '...|###|...|###|...'
 };
 var FONTR = {};
 Object.keys(FONT).forEach(function (k) { FONTR[k] = FONT[k].split('|'); });
@@ -633,9 +633,10 @@ var crustSolid = true;   // bana 3: lavaskorpan bär när det är vinter
 
 /* ---------- tillstånd ---------- */
 var MAX_LIVES = 3;
-var state = 'title', sel = 0, time = 0, frames = 0, winT = 0, winFrames = 0, deaths = 0, got = 0, lives = MAX_LIVES, overT = 0;
+var state = 'intro', sel = 0, time = 0, frames = 0, winT = 0, winFrames = 0, deaths = 0, got = 0, lives = MAX_LIVES, overT = 0;
 try { var sv = parseInt(localStorage.getItem('svartbeck_member'), 10); if (sv >= 0 && sv < CONFIG.members.length) sel = sv; } catch (e) {}
 var CAM_L = 92, CAM_R = 148, CAM_FEET = 100;
+var camLook = 1, camVx = 0;
 var cam = 0, shake = 0, flash = 0, flashSecond = false, lightT = 220, thunderIn = 0, bolt = null;
 var keys = { left: false, right: false, jump: false };
 var player = null, parts = [];
@@ -666,7 +667,7 @@ function startLevel(i) {
   LV.build();
   player = newPlayer();
   parts = []; pops = []; got = 0; kills = 0; bonus = 0; secretFound = false; secretMsg = 0; frames = 0; overT = 0; winT = 0; flash = 0; shake = 0;
-  cam = 0; camZoom = camZoomT = zoomFor();
+  cam = 0; camLook = 1; camVx = 0; camZoom = camZoomT = zoomFor();
   camY = clamp(spawn.y + 22 - (camZoom < 1 ? H / camZoom * 0.42 : CAM_FEET * camK()), 0, Math.max(0, ROWS * TS - H / camZoom));
   keys.left = keys.right = keys.jump = false;
   state = 'play';
@@ -882,7 +883,8 @@ function respawn() {
   p.noCut = false; p.swim = false; p.onGround = false; p.hurt = false; p.inv = 90; p.bike = !!spawn.bike; p.slopeG = false;
   if (LV.onRespawn) LV.onRespawn();
   camZoom = camZoomT = zoomFor();
-  cam = clamp(p.x + p.w / 2 - W / camZoom / 2, 0, COLS * TS - W / camZoom);
+  camLook = 1; camVx = 0;
+  cam = clamp(p.x + p.w / 2 - W / camZoom * camFrac(p, 1), 0, COLS * TS - W / camZoom);
   camY = clamp(p.y + p.h - (camZoom < 1 ? H / camZoom * 0.42 : CAM_FEET * camK()), 0, Math.max(0, ROWS * TS - H / camZoom));
 }
 function sparkBurst(x, y, col, n, glow) {
@@ -1179,17 +1181,27 @@ function updateWeather() {
   });
 }
 
+/* spelarens plats i bild (andel av synfältets bredd): runt 1/3 från vänster när man går åt höger, så att man ser långt framåt;
+   åt vänster glider den över mot ~60 % så att man ser vad som finns bakom */
+function camFrac(p, look) {
+  var fr = p.bike ? 0.30 : 0.33, fl = p.bike ? 0.60 : 0.62;
+  return fr + (fl - fr) * (1 - look) / 2;
+}
 function updateCam() {
   var p = player;
-  // kameran står still så länge figuren är inom fältet CAM_L..CAM_R (skärmens x-position)
   camZoomT = zoomFor();
   camZoom += (camZoomT - camZoom) * 0.06; if (Math.abs(camZoom - camZoomT) < 0.002) camZoom = camZoomT;
   var VW = W / camZoom, VH = H / camZoom, slopeCam = camZoomT < 1;
-  var kz = camK(), pc = p.x + p.w / 2, psx = pc - cam, target = cam, cl = (p.bike ? 48 : CAM_L) * kz, cr = (p.bike ? 76 : CAM_R) * kz;
-  if (psx > cr) target = pc - cr; else if (psx < cl) target = pc - cl;
+  var kz = camK(), pc = p.x + p.w / 2, target;
+  // blickriktning: följer det håll figuren vänder sig åt, och glider mjukt mellan höger och vänster
+  camLook += ((p.facing < 0 ? -1 : 1) - camLook) * 0.04;
+  camVx += (p.vx - camVx) * 0.15;
+  // kameran följer med k = 0,12, vilket ger en eftersläpning på v/k. Den läggs till i målet så att figuren ligger kvar på sin plats i bilden även i full fart
+  var K = 0.12;
+  target = pc - VW * camFrac(p, camLook) + clamp(camVx, -4, 4) / K;
   if (LV.camLock) { var lk = LV.camLock(p, VW); if (lk !== null) target = lk; }
   target = clamp(target, 0, COLS * TS - VW);
-  cam += (target - cam) * 0.25;
+  cam += (target - cam) * K;
   // höjdled (bara på banor som är högre än skärmen): följer när figuren står, simmar eller lämnar fältet
   var maxY = Math.max(0, ROWS * TS - VH);
   if (maxY > 0) {
@@ -1219,6 +1231,8 @@ function update() {
     if (LV.winAnim) { LV.winAnim(); updateCam(); }
   } else if (state === 'over') {
     overT++; updatePlats(); updateParts();
+  } else if (state === 'intro') {
+    updateIntro();
   } else if (state === 'name') {
     if (nameKeyT > 0) nameKeyT--;
     if (nameMsgT > 0) nameMsgT--;
@@ -1896,6 +1910,110 @@ function moveLvl(d) {
   selLvl = (selLvl + d + n * 4) % n; sfx.key();
 }
 
+/* ---------- intro: visas medan första banans låt laddas ----------
+   Går inte att hoppa över. Spelas minst INTRO_MIN bilder (8 s) och sedan så länge laddningen tar.
+   När den är klar ligger den kvar med TRYCK FÖR ATT FORTSÄTTA tills spelaren trycker (Enter/Mellanslag/tryck).
+   Det trycket är också första användargesten som låser upp ljudet (audioInit körs av alla ingångar). */
+var INTRO_MIN = 480, INTRO_MAXWAIT = 60 * 30;
+var IN = { t: 0, fonts: 0, song: 0, shown: 0, ready: false, fade: 0, down: false, started: false };
+function introLoad() {
+  if (IN.started) return; IN.started = true;
+  var song = LEVELS[0] && LEVELS[0].song;
+  var fd = function () { IN.fonts = 1; };
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fd, fd); else fd(); } catch (e) { fd(); }
+  var done = function () { IN.song = 1; };
+  if (!song || !window.fetch) { done(); return; }
+  /* hämtar låten med framsteg; filen hamnar i webbläsarens cache så att banan startar utan väntan */
+  try {
+    fetch(song).then(function (res) {
+      if (!res.ok) { done(); return; }
+      var total = +res.headers.get('content-length') || 0, got = 0;
+      if (!res.body || !res.body.getReader) return res.arrayBuffer().then(done);
+      var rd = res.body.getReader();
+      return (function pump() {
+        return rd.read().then(function (o) {
+          if (o.done) { done(); return; }
+          got += o.value.length;
+          IN.song = total ? Math.min(0.99, got / total) : Math.min(0.9, IN.song + 0.02);
+          return pump();
+        });
+      })();
+    }).catch(done);
+  } catch (e) { done(); }
+}
+function updateIntro() {
+  introLoad();
+  IN.t++;
+  if (IN.t > INTRO_MAXWAIT) { IN.song = 1; IN.fonts = 1; }     // nätet hänger sig: vänta inte för evigt
+  var ramp = clamp((IN.t - 280) / 190, 0, 1);
+  var real = IN.fonts * 0.1 + IN.song * 0.9;
+  IN.shown += (Math.min(real, ramp) - IN.shown) * 0.15;
+  if (real >= 1 && ramp >= 1 && IN.shown > 0.995) IN.shown = 1;
+  if (!IN.ready && IN.t >= INTRO_MIN && IN.shown >= 1) IN.ready = true;
+}
+function introContinue() {
+  if (state !== 'intro' || !IN.ready) return;
+  IN.fade = RM.matches ? 0 : 24; sfx.check();
+  toTitle();
+}
+function bounce(k) {
+  if (k < 1 / 2.75) return 7.5625 * k * k;
+  if (k < 2 / 2.75) { k -= 1.5 / 2.75; return 7.5625 * k * k + 0.75; }
+  if (k < 2.5 / 2.75) { k -= 2.25 / 2.75; return 7.5625 * k * k + 0.9375; }
+  k -= 2.625 / 2.75; return 7.5625 * k * k + 0.984375;
+}
+function introLine(str, t0, y, col, mid) {
+  var t = IN.t - t0; if (t < 0) return false;
+  var n = RM.matches ? str.length : Math.min(str.length, Math.floor(t * 0.7));
+  shadowText(str.slice(0, n), mid ? Math.round(W / 2 - textWidth(str, 1) / 2) : 62, y, 1, col);
+  return n >= str.length;
+}
+function renderIntro() {
+  var t = IN.t, rm = RM.matches, i, cx = rm ? 40 : t * 0.4;
+  drawSky(cx); drawFar(cx); drawTrees(cx); if (!rm) drawAsh();
+  ctx.fillStyle = 'rgba(3,1,8,0.5)'; ctx.fillRect(0, 0, W, H);
+  // HÄST: ramlar ned och studsar (lugn tonad inkomst vid reducerad rörelse)
+  var ly = 18, ky = clamp((t - 24) / 60, 0, 1), ty = ly;
+  if (!rm) ty = Math.round(-44 + (ly + 44) * bounce(ky));
+  if (t >= 24) {
+    ctx.globalAlpha = rm ? clamp((t - 24) / 40, 0, 1) : 1;
+    text('HÄST', W / 2 + 3, ty + 3, 7, '#3a1c06', 'center');
+    text('HÄST', W / 2, ty, 7, '#f2c14e', 'center');
+    ctx.globalAlpha = 1;
+  }
+  var sub = 'OCH HÄSTSKOJAKTEN', sw = textWidth(sub, 2);
+  if (t >= 100) {
+    var n = rm ? sub.length : Math.min(sub.length, Math.floor((t - 100) * 0.35));
+    ctx.globalAlpha = rm ? clamp((t - 100) / 30, 0, 1) : 1;
+    shadowText(sub.slice(0, n), Math.round(W / 2 - sw / 2), 61, 2, '#d8d0e8');
+    if (n >= sub.length) { drawShoe(Math.round(W / 2 - sw / 2 - 15), 62); drawShoe(Math.round(W / 2 + sw / 2 + 6), 62); }
+    ctx.globalAlpha = 1;
+  }
+  // startrader
+  var W2 = 33, dots = function (lab, right) { var d = Math.max(1, W2 - lab.length - right.length - 2); return lab + ' ' + new Array(d + 1).join('.') + ' ' + right; };
+  introLine(dots('STALLET ÖPPNAS', 'OK'), 170, 80, '#b9aed0');
+  introLine(dots('HÄSTSKOR BLANKAS', 'OK'), 225, 88, '#b9aed0');
+  var pct = Math.round(IN.shown * 100), done3 = IN.shown >= 1;
+  var l3 = dots('LADDAR LÅTEN: ' + LEVELS[0].name, done3 ? 'OK' : (pct < 10 ? '  ' : pct < 100 ? ' ' : '') + pct + '%');
+  if (t >= 280) {
+    introLine(l3, 280, 96, done3 ? '#8fe08a' : '#ffe08a');
+    // åtta skor = åtta banor: de tänds allt eftersom låten laddas
+    var sx0 = Math.round(W / 2 - 50), lit = IN.shown * 8;
+    for (i = 0; i < 8; i++) {
+      var sx = sx0 + i * 13;
+      if (lit >= i + 1) drawShoe(sx, 106, i === 7 || (lit - i < 1.2 && !rm && Math.floor(t / 3) % 2));
+      else { drawShoeSil(sx, 106, lit > i ? '#6a5688' : '#2a2238'); }
+    }
+    r(sx0, 117, 100, 2, '#1d1228'); r(sx0, 117, Math.round(IN.shown * 100), 2, '#f2c14e');
+  }
+  if (t >= 400) introLine('ÅTTA BANOR. ÅTTA LÅTAR.', 400, 125, '#ffe08a', true);
+  if (IN.ready) {
+    if (rm || Math.floor(t / 30) % 2) shadowText('TRYCK FÖR ATT FORTSÄTTA', W / 2, 136, 1, '#f2c14e', 'center');
+  }
+  var fa = rm ? 0 : clamp(1 - t / 24, 0, 1);
+  if (fa > 0) { ctx.fillStyle = 'rgba(0,0,0,' + fa.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+}
+
 function renderTitle() {
   var cx = (time * 0.4) % 800, i;
   drawSky(cx); drawFar(cx); drawTrees(cx); drawAsh();
@@ -2026,9 +2144,11 @@ function render() {
   if (RM.matches) { shake = 0; if (flash > 0.3) flash = 0.3; if (LV4 && LV4.flash > 0.25) LV4.flash = 0.25; }
   if (state !== domState) { domState = state; document.body.setAttribute('data-state', state); }
   renderInner(); ctx.setTransform(SC, 0, 0, SC, 0, 0); drawMuteBtn(); drawPhoneTips();
+  if (IN.fade > 0) { ctx.fillStyle = 'rgba(0,0,0,' + (IN.fade / 24).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); IN.fade--; }
 }
 function renderInner() {
   ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  if (state === 'intro') { renderIntro(); return; }
   if (state === 'title') { renderTitle(); return; }
   if (state === 'name') { renderName(); return; }
   if (state === 'board') { renderBoard(); return; }
@@ -2124,6 +2244,12 @@ function pressJump() { if (state === 'play' && player) player.jumpBuf = 6; }
 window.addEventListener('keydown', function (e) {
   var used = true;
   audioInit();
+  if (state === 'intro') {
+    /* ingen genväg förbi introt: först när det är klart startar Enter/Mellanslag spelet */
+    if (!e.repeat && IN.ready && (e.code === 'Enter' || e.code === 'Space')) introContinue();
+    if (e.code !== 'F5' && !(e.metaKey || e.ctrlKey || e.altKey)) e.preventDefault();
+    return;
+  }
   if (state === 'board') {
     if (boardT > 40 && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape')) toTitle();
     if (e.code === 'KeyM') setMuted(!muted);
@@ -2186,6 +2312,7 @@ canvas.addEventListener('pointerdown', function (e) {
   audioInit();
   var rc = canvas.getBoundingClientRect();
   var lx = (e.clientX - rc.left) * W / rc.width, ly = (e.clientY - rc.top) * H / rc.height;
+  if (state === 'intro') { IN.down = IN.ready; return; }
   if (muteScreen()) { var mr = muteRect(); if (inRect(lx, ly, mr.x, mr.y, mr.w, mr.h)) { setMuted(!muted); sfx.key(); return; } }
   if (state === 'board') { if (boardT > 40) toTitle(); return; }
   if (state === 'title') { if (fsAvail() && inRect(lx, ly, FSBTN.x, FSBTN.y, FSBTN.w, FSBTN.h)) { goFull(); return; } toSelect(); return; }
@@ -2219,6 +2346,10 @@ canvas.addEventListener('pointerdown', function (e) {
   } else uiTap(lx, ly);
 });
 
+/* intro: trycket räknas när fingret släpps (iOS låser upp ljud först då) och bara om det började när introt var klart */
+function introTarget(e) { var g = document.getElementById('game-root'); return !!(g && !g.inert && e.target && g.contains(e.target)); }
+document.addEventListener('pointerdown', function (e) { if (state === 'intro') IN.down = IN.ready && introTarget(e); }, true);
+document.addEventListener('pointerup', function (e) { if (state === 'intro' && IN.down && IN.ready && introTarget(e)) { IN.down = false; audioInit(); introContinue(); } else IN.down = false; });
 var backLink = document.getElementById('back');
 ['pointerdown', 'pointerup', 'keydown'].forEach(function (ev) { backLink.addEventListener(ev, function (e) { e.stopPropagation(); }); });
 var zone = document.getElementById('zone'), jzone = document.getElementById('jzone');
@@ -2281,9 +2412,11 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 /* ---------- storlek och huvudloop ---------- */
 function resize() {
   var s = Math.min(window.innerWidth / W, window.innerHeight / H);
-  if (s >= 2 && !IS_TOUCH) s = Math.floor(s);
-  canvas.style.width = Math.floor(W * s) + 'px';
-  canvas.style.height = Math.floor(H * s) + 'px';
+  /* heltalsskala i enheten egna pixlar (på iPhone ofta 8 per spelpixel) så att pixlarna blir skarpa; bilden kapas aldrig i sidled */
+  var dpr = window.devicePixelRatio || 1;
+  if (s * dpr >= 2) s = Math.floor(s * dpr) / dpr;
+  canvas.style.width = (W * s).toFixed(3) + 'px';
+  canvas.style.height = (H * s).toFixed(3) + 'px';
 }
 window.addEventListener('resize', resize);
 resize();
