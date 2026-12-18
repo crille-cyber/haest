@@ -44,7 +44,7 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .hero .tag{background:var(--orange);padding:10px 14px;font-family:'Courier New',monospace;font-size:15px;max-width:280px}
 .oneliner{font-size:clamp(22px,3.2vw,38px);line-height:1.1;margin:0 0 24px;max-width:780px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);margin:0 0 24px}
-.facts div{padding:10px 12px 14px 0;border-right:1px solid var(--ink)}.facts div:last-child{border-right:0}
+.facts div{padding:10px 12px 14px;border-right:1px solid var(--ink)}.facts div:first-child{padding-left:0}.facts div:last-child{border-right:0}
 .facts dt{font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;color:var(--muted)}
 .facts dd{margin:2px 0 0;font-weight:700}
 
@@ -59,7 +59,7 @@ section h2 .num{font-family:'Courier New',monospace;font-size:14px;font-weight:4
 .copy{font-family:'Courier New',monospace;font-size:12px;background:none;border:1px solid var(--ink);padding:3px 8px;cursor:pointer;float:right}
 .copy:hover{background:var(--lime)}
 .lineup{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
-.lineup li{padding:10px 10px 10px 0;border-right:1px solid var(--ink)}.lineup li:last-child{border-right:0}
+.lineup li{padding:10px 12px;border-right:1px solid var(--ink)}.lineup li:first-child{padding-left:0}.lineup li:last-child{border-right:0}
 .lineup strong{display:block;font-size:20px}
 .lineup span{font-family:'Courier New',monospace;font-size:13px;color:var(--muted)}
 
@@ -121,7 +121,7 @@ footer{padding:20px 0 40px;font-family:'Courier New',monospace;font-size:12px;di
 @media(max-width:760px){
   .two,.quotes{grid-template-columns:1fr}
   .facts,.lineup{grid-template-columns:1fr 1fr}
-  .facts div:nth-child(2),.lineup li:nth-child(2){border-right:0}
+  .facts div:nth-child(2),.lineup li:nth-child(2){border-right:0}.facts div:nth-child(3),.lineup li:nth-child(3){padding-left:0}
   .hero{grid-template-columns:1fr}
   .gig-list li{grid-template-columns:110px 1fr}
   .stage{font-size:11px;aspect-ratio:4/3}.stage .amp{font-size:9px;height:16%;hyphens:auto;overflow-wrap:anywhere;line-height:1.1}.stage .pos{top:50%}
@@ -207,9 +207,9 @@ footer{padding:20px 0 40px;font-family:'Courier New',monospace;font-size:12px;di
       </div>
       <div>
         <ol class="releases" reversed>
-          <li><a href="https://open.spotify.com/track/1VEEz3Ve9GJQIqUpxDwzvs" target="_blank" rel="noopener">Akta</a><span class="mono">25 sep 2026</span></li>
+          <li><span>Akta</span><span class="mono">25 sep 2026</span></li>
           <li><span>Stormens öga</span><span class="mono">2026</span></li>
-          <li><a href="https://open.spotify.com/track/6rJhMOM1PLizFBGZvp1qNj" target="_blank" rel="noopener">Skjut mig nu</a><span class="mono">2026</span></li>
+          <li><span>Skjut mig nu</span><span class="mono">2026</span></li>
           <li><span>Rekviem</span><span class="mono">2026</span></li>
           <li><span>Svart beck</span><span class="mono">2026</span></li>
         </ol>
@@ -264,12 +264,12 @@ footer{padding:20px 0 40px;font-family:'Courier New',monospace;font-size:12px;di
     <h2><span class="sv">Teknik</span><span class="en">Tech</span> <span class="num">06 /</span></h2>
     <div class="two">
       <div>
-        <div class="stage" role="img" aria-label="Stage plot: gitarrförstärkare 2 och gitarrförstärkare 1 till vänster, trummor i mitten, basförstärkare till höger. Framför: gitarr 2 med kör vänster, gitarr 1 med leadsång i mitten, bas med pratmick höger. 230 V vid alla tre positioner.">
+        <div class="stage" role="img" aria-label="Stage plot: gitarrförstärkare 2 till vänster, trummor i mitten, gitarrförstärkare 1 och basförstärkare till höger. Framför: gitarr 2 med kör vänster, gitarr 1 med leadsång i mitten, bas med pratmick höger. 230 V vid alla tre positioner.">
           <span class="lbl" style="left:8px;top:4px">BAKKANT / BACK</span>
-          <div class="amp" style="left:79%"><span><span class="sv">Basstärkare</span><span class="en">Bass amp</span></span></div>
-          <div class="amp" style="left:21.5%;width:17%"><span><span class="sv">Gitarrstärkare 1</span><span class="en">Guitar amp 1</span></span></div>
+          <div class="amp" style="left:81%;width:16%"><span><span class="sv">Basstärkare</span><span class="en">Bass amp</span></span></div>
+          <div class="amp" style="left:63.5%;width:16%"><span><span class="sv">Gitarrstärkare 1</span><span class="en">Guitar amp 1</span></span></div>
           <div class="drums"><span class="sv">Trummor</span><span class="en">Drums</span></div>
-          <div class="amp" style="left:3%"><span><span class="sv">Gitarrstärkare 2</span><span class="en">Guitar amp 2</span></span></div>
+          <div class="amp" style="left:3%;width:16%"><span><span class="sv">Gitarrstärkare 2</span><span class="en">Guitar amp 2</span></span></div>
           <div class="pos" style="left:76%"><b>B</b><span class="sv">Bas + pratmick</span><span class="en">Bass + talk mic</span></div>
           <div class="pos" style="left:41%"><b>G1</b><span class="sv">Gitarr + leadsång</span><span class="en">Guitar + lead vox</span></div>
           <div class="pos" style="left:6%"><b>G2</b><span class="sv">Gitarr + kör</span><span class="en">Guitar + backing vox</span></div>
