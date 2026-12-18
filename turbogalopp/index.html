@@ -17,7 +17,10 @@
 <meta property="og:image" content="https://haest.se/assets/og-turbogalopp.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Texten TURBOGALOPP i svarta versaler med rosa och grön skugga. Ett spel från häst, haest.se/turbogalopp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Turbogalopp – spela hästspelet från häst">
+<meta name="twitter:description" content="Galoppera, hoppa över staket och samla morötter. Slå ditt rekord!">
 <meta name="twitter:image" content="https://haest.se/assets/og-turbogalopp.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Turbogalopp","url":"https://haest.se/turbogalopp/","inLanguage":"sv-SE","genre":"Endless runner","gamePlatform":"Webbläsare","applicationCategory":"Game","operatingSystem":"Alla","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"SEK"},"author":{"@type":"MusicGroup","@id":"https://haest.se/#band","name":"häst","url":"https://haest.se/"}}
@@ -862,7 +865,9 @@ function makeGrain(pw, ph) {
 function resize() {
   const r = cv.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const pw = Math.max(64, Math.min(1500, Math.round(r.width * dpr)));
+  // Touch-enheter (telefoner/plattor) har svag GPU/CPU: begränsa backing-storleken, CSS skalar upp.
+  const maxPw = window.matchMedia('(pointer: coarse)').matches ? 560 : 1500;
+  const pw = Math.max(64, Math.min(maxPw, Math.round(r.width * dpr)));
   needsDraw = true;
   if (cv.width === pw && cv.height === pw && grain) return;
   cv.width = pw; cv.height = pw;

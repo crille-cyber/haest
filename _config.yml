@@ -1,0 +1,15 @@
+# GitHub Pages bygger sajten med Jekyll (ingen .nojekyll finns). Allt nedan är
+# serverkod/verktyg som inte ska publiceras på haest.se. Sajtens filer (data/, assets/,
+# epk/, turbogalopp/, hastskojakten/, llms.txt, robots.txt, sitemap.xml, 404.html) ska vara kvar.
+# OBS: exclude ersätter Jekylls standardlista, men filer som börjar med . eller _ hoppas ändå över.
+exclude:
+  - leaderboard
+  - scripts
+  - README.md
+  - "*.md"
+  - package.json
+  - package-lock.json
+  - node_modules
+  - Gemfile
+  - Gemfile.lock
+  - vendor

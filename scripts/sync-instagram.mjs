@@ -70,10 +70,17 @@ for (const [index, post] of posts.entries()) {
   if (!img.ok) continue;
   const tmp = path.join(outDir, `${post.id}.download`);
   const file = `${post.id}.webp`;
-  await writeFile(tmp, Buffer.from(await img.arrayBuffer()));
+  const buf = Buffer.from(await img.arrayBuffer());
+  // Tvinga indataformatet efter magic bytes så ImageMagick inte tolkar t.ex. SVG/MVG/PS (delegater).
+  const prefix = buf.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'jpeg:'
+    : buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png:'
+    : buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP' ? 'webp:'
+    : null;
+  if (!prefix) { console.warn(`Hoppar över ${post.id}: okänt bildformat`); continue; }
+  await writeFile(tmp, buf);
   try {
     // Beskär till kvadrat från mitten och krymp, samma som kortet visar.
-    execFileSync('convert', [tmp, '-auto-orient', '-resize', `${SIZE}x${SIZE}^`, '-gravity', 'center', '-extent', `${SIZE}x${SIZE}`, '-strip', '-quality', '78', path.join(outDir, file)]);
+    execFileSync('convert', [prefix + tmp, '-auto-orient', '-resize', `${SIZE}x${SIZE}^`, '-gravity', 'center', '-extent', `${SIZE}x${SIZE}`, '-strip', '-quality', '78', path.join(outDir, file)]);
   } finally {
     await unlink(tmp);
   }

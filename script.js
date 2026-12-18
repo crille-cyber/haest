@@ -8,8 +8,6 @@
   const links = [...rail.querySelectorAll('a')];
   const targets = ['.fass', '.hemkop', '.rekord', '#citat', '#skjut-mig', '#contact'].map(s => document.querySelector(s));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // Mobil använder samma hissläge som desktop. Ingen separat mobil-layout.
-  const mobile = window.matchMedia('(max-width: 0px)');
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
   const ease = n => n * n * (3 - 2 * n);
   let layout, queued = false;
@@ -18,8 +16,7 @@
     const pageY = window.scrollY;
     const collageTop = collage.getBoundingClientRect().top + pageY;
     const intro = document.querySelector('.intro');
-    const railTop = mobile.matches ? intro.getBoundingClientRect().bottom + pageY - collageTop + 12 : 0;
-    rail.style.top = `${railTop}px`;
+    rail.style.top = '0px';
     // Rälsen följer sidan ned till footern, så hissen kan åka hela vägen.
     const footerTop = document.querySelector('footer').getBoundingClientRect().top + pageY;
     const collageBottom = collage.getBoundingClientRect().bottom + pageY;
@@ -28,7 +25,7 @@
     const width = railRect.width;
     const carWidth = width * .78;
     const carHeight = clamp(width * 1.65, 66, 112);
-    const startY = mobile.matches ? 18 : Math.max(108, width * 2);
+    const startY = Math.max(108, width * 2);
     const floorY = targets.map((target, i) => {
       const box = target.getBoundingClientRect();
       const fraction = i === 0 ? .58 : i === 1 ? .48 : i === 2 ? .3 : .48;
@@ -61,7 +58,7 @@
     const { width, carWidth, startY, floorY, centers, halfStop, entrySpan } = layout;
     const scroll = Math.max(0, window.scrollY);
     let y = startY, x = 0, doors = 0, walking = false, walkPhase = 0, direction = -1, current = -1, state = 'travelling';
-    const entrySide = mobile.matches ? -1 : 1;
+    const entrySide = 1;
     if (scroll <= entrySpan) {
       const progress = clamp(scroll / entrySpan);
       x = entrySide * width * 1.6 * (1 - ease(clamp(progress / .8)));
@@ -84,7 +81,7 @@
         if (scroll <= depart) {
           const p = clamp((scroll - arrive) / (depart - arrive));
           // Vänster mot innehållet på gig/musik/om. Höger på de nedre våningarna där ytan till höger är tom.
-          const exitSide = mobile.matches || i < 3 ? -1 : 1;
+          const exitSide = i < 3 ? -1 : 1;
           const distance = carWidth * (exitSide > 0 ? .94 : 1.25);
           y = floorY[i];
           current = i;
@@ -138,7 +135,6 @@
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
   reducedMotion.addEventListener('change', measure);
-  mobile.addEventListener('change', measure);
   links.forEach((link, i) => link.addEventListener('click', event => {
     event.preventDefault();
     rail.dataset.lastClick = String(i);
@@ -254,7 +250,7 @@
   fetch('data/gallery.json', { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(({ items }) => {
-      const shown = items.filter(i => i.approved && i.src && i.permalink).slice(0, slots.length);
+      const shown = items.filter(i => i.approved && i.src && /^https:\/\/(www\.)?instagram\.com\//.test(i.permalink || '')).slice(0, slots.length);
       shown.forEach((item, n) => {
         const wrap = slots[n];
         const a = document.createElement('a');

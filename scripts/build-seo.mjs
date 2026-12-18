@@ -10,7 +10,14 @@ const SPOTIFY_ARTIST = 'https://open.spotify.com/artist/46Y0N0k3EoQDd82sxmXX8w';
 const APPLE_MUSIC_ARTIST = 'https://music.apple.com/se/artist/h%C3%A4st/1886427358';
 const MONTHS_SV = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
-const { gigs } = JSON.parse(readFileSync('data/gigs.json', 'utf8'));
+const { gigs: rawGigs } = JSON.parse(readFileSync('data/gigs.json', 'utf8'));
+// Datum måste vara ÅÅÅÅ-MM-DD (gigs utan datum = TBA). Ogiltiga rader hoppas över så de inte förgiftar JSON-LD.
+const validDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d));
+const gigs = rawGigs.filter(g => {
+  if (g.date == null || validDate(g.date)) return true;
+  console.warn(`Hoppar över spelning med ogiltigt datum: ${JSON.stringify(g.date)} (${g.venue})`);
+  return false;
+});
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -49,7 +56,8 @@ const band = {
   ]
 };
 
-const events = gigs.filter(g => g.date).map(g => ({
+// Bara kommande (och datumlösa, som saknar startDate) spelningar ska vara MusicEvent; spelade är historik.
+const events = [...upcoming].map(g => ({
   '@type': 'MusicEvent',
   name: `häst på ${g.venue}`,
   startDate: g.date,
