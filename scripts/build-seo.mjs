@@ -111,7 +111,9 @@ ${upcoming.length ? upcoming.map(gigLine).join('\n') : '- Inga inbokade just nu.
 Alla spelningar: ${SITE}#work
 
 ## Spel
-Bandet har gjort webbspelet Turbogalopp, gratis att spela i webbläsaren på mobil och dator: ${SITE}turbogalopp/
+Bandet har gjort två webbspel, gratis att spela i webbläsaren på mobil och dator:
+- Turbogalopp: ${SITE}turbogalopp/
+- Hästskojakten (plattformsspel med åtta banor och en låt per bana): ${SITE}hastskojakten/
 
 ## Lyssna och följ
 - Spotify: ${SPOTIFY_ARTIST}
@@ -128,6 +130,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE}</loc><lastmod>${today}</lastmod></url>
   <url><loc>${SITE}turbogalopp/</loc></url>
+  <url><loc>${SITE}hastskojakten/</loc></url>
 </urlset>
 `;
 writeFileSync('sitemap.xml', sitemap);

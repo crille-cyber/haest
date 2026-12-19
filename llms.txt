@@ -18,7 +18,9 @@
 Alla spelningar: https://haest.se/#work
 
 ## Spel
-Bandet har gjort webbspelet Turbogalopp, gratis att spela i webbläsaren på mobil och dator: https://haest.se/turbogalopp/
+Bandet har gjort två webbspel, gratis att spela i webbläsaren på mobil och dator:
+- Turbogalopp: https://haest.se/turbogalopp/
+- Hästskojakten (plattformsspel med åtta banor och en låt per bana): https://haest.se/hastskojakten/
 
 ## Lyssna och följ
 - Spotify: https://open.spotify.com/artist/46Y0N0k3EoQDd82sxmXX8w
